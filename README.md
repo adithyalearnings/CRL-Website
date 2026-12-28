@@ -4,8 +4,8 @@ A Next.js website for Creative ROI Lab (CRL), positioned as content infrastructu
 
 ## What's here
 
-- Brand and services landing page, with a content audit call to action
-- Responsive visual design with CSS, GSAP and Lenis
+- Brand and services landing page, with a link to the invite-only video studio
+- Responsive design in plain CSS. The opening film loads from Vimeo after the page
 - Next.js Pages Router and TypeScript
 - A `/api/subscribe` prototype endpoint
 

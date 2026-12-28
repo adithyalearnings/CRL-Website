@@ -1,335 +1,187 @@
 import Head from 'next/head';
-import { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
+import { useEffect, useState } from 'react';
 
-const vimeoSource = 'https://player.vimeo.com/video/1209432165?badge=0&autopause=0&player_id=0&app_id=58479&autoplay=1&muted=1&loop=1&background=1';
+const email = 'mailto:hello@creativeroilab.com?subject=New%20project';
+const studio = 'https://studio.creativeroilab.com';
+const still = 'https://i.vimeocdn.com/video/2179022503-daf180be576544f817c5eb1fec42bab3798276fd4d5a21f05ce5b87f56a4624a-d_960?region=us';
+const player = 'https://player.vimeo.com/video/1209432165?autopause=0&autoplay=1&';
 
 const projects = [
-  {
-    number: '01',
-    title: 'DOLL BABY',
-    type: 'FILM / CHARACTER WORLD',
-    image: 'https://svs.gsfc.nasa.gov/vis/a010000/a012000/a012086/Orion-1280viz-MASTER_high.webm',
-    format: 'video' as const,
-    note: 'Prototype visual'
-  },
-  {
-    number: '02',
-    title: 'MYRA',
-    type: 'CHARACTER IP / WORLD BUILDING',
-    image: 'https://commons.wikimedia.org/wiki/Special:Redirect/file/Landscape%2C_road%2C_clouds.jpg',
-    format: 'image' as const,
-    note: 'Prototype visual'
-  },
-  {
-    number: '03',
-    title: 'BENTODENT',
-    type: 'PRODUCT FILM / CAMPAIGN SYSTEM',
-    image: 'https://svs.gsfc.nasa.gov/vis/a000000/a002700/a002709/a002709.mp4',
-    format: 'video' as const,
-    note: 'Prototype visual'
-  }
+  ['Doll Baby', 'Film and character world'],
+  ['Myra', 'Character IP and world building'],
+  ['Bentodent', 'Product film and campaign system']
 ];
 
-const capabilities = [
-  ['01', 'CINEMATIC FILMS', 'Brand films and product stories designed to feel authored, not assembled.'],
-  ['02', 'CAMPAIGN WORLDS', 'One strong visual universe that can expand into multiple formats and launches.'],
-  ['03', 'CHARACTER + IP', 'Recurring characters, identity systems and continuity across scenes and campaigns.'],
-  ['04', 'PREVIS', 'Storyboards, shot logic and camera thinking before production begins.'],
-  ['05', 'AI VIDEO SYSTEMS', 'Repeatable visual locks and production workflows that scale beyond a single asset.']
+const formats = [
+  { name: 'Reel', ratio: 9 / 16, position: '50% 50%' },
+  { name: 'Feed post', ratio: 4 / 5, position: '50% 62%' },
+  { name: 'Square', ratio: 1, position: '50% 60%' },
+  { name: 'Widescreen', ratio: 16 / 9, position: '50% 53%' }
 ];
 
-const process = [
-  ['01', 'SHAPE', 'Strategy, audience, hook and creative territory.'],
-  ['02', 'VISUALIZE', 'The visual language, characters, environments and product world.'],
-  ['03', 'STORYBOARD', 'Frames, camera logic, pacing and continuity before production.'],
-  ['04', 'PRODUCE', 'AI-native production, compositing, edit and variation.'],
-  ['05', 'SYSTEMIZE', 'Turn the winning direction into an expandable content system.']
+const services = [
+  ['Cinematic films', 'Brand films and product stories that feel authored.'],
+  ['Campaign worlds', 'One visual universe that stretches across formats and launches.'],
+  ['Characters and IP', 'Recurring characters that stay consistent from scene to scene.'],
+  ['Previsualization', 'Storyboards, shot logic and camera plans before production begins.'],
+  ['AI video systems', 'Repeatable looks and workflows for more than one asset.']
 ];
 
-function ProjectMedia({ project }: { project: typeof projects[number] }) {
-  if (project.format === 'video') {
-    return <video src={project.image} autoPlay muted loop playsInline preload="metadata" />;
-  }
-  return <img src={project.image} alt="Temporary project visual" loading="lazy" />;
+const steps = [
+  ['Shape', 'Agree on the audience, the hook and the creative territory.'],
+  ['Visualize', 'Design the look, the characters and the product’s world.'],
+  ['Storyboard', 'Set the frames, camera moves and pacing.'],
+  ['Produce', 'Generate, composite, edit and make variations.'],
+  ['Systemize', 'Turn the chosen direction into content you can keep extending.']
+];
+
+function Film() {
+  const [mode, setMode] = useState<'still' | 'silent' | 'sound'>('still');
+
+  // The still paints first. The silent film follows once the page has finished loading.
+  useEffect(() => {
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || connection?.saveData) return;
+    const start = () => setMode((now) => (now === 'still' ? 'silent' : now));
+    let timer = 0;
+    const later = () => { timer = window.setTimeout(start, 1200); };
+    if (document.readyState === 'complete') later();
+    else window.addEventListener('load', later, { once: true });
+    return () => { window.clearTimeout(timer); window.removeEventListener('load', later); };
+  }, []);
+
+  return (
+    <div className="film">
+      <Image src={still} alt="An engraved brass jar on a sunlit wooden table, from CRL’s Ayurveda film" fill priority sizes="(max-width: 800px) 100vw, 50vw" />
+      {mode !== 'still' && (
+        <iframe
+          key={mode}
+          src={player + (mode === 'sound' ? 'controls=1' : 'muted=1&loop=1&background=1')}
+          title="Ayurveda film by Creative ROI Lab"
+          allow="autoplay; fullscreen; picture-in-picture"
+          tabIndex={mode === 'sound' ? 0 : -1}
+          className={mode}
+        />
+      )}
+      {mode !== 'sound' && <button type="button" className="play" onClick={() => setMode('sound')}>Play with sound</button>}
+    </div>
+  );
+}
+
+function Formats() {
+  const [active, setActive] = useState(0);
+  const format = formats[active];
+  return (
+    <section className="formats wrap" aria-labelledby="formats-title">
+      <div className="formats-copy">
+        <h2 id="formats-title">The film is only one frame of the system.</h2>
+        <p>The same scene can become a reel, a feed post or a product visual without starting again.</p>
+        <div className="choices" role="group" aria-label="Crop the still">
+          {formats.map((item, index) => (
+            <button type="button" key={item.name} aria-pressed={index === active} onClick={() => setActive(index)}>
+              <i style={{ aspectRatio: item.ratio }} aria-hidden="true" />{item.name}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="stage">
+        <div className="crop" style={{ aspectRatio: format.ratio, ['--ratio' as string]: format.ratio }}>
+          <Image src={still} alt={`Still from the Ayurveda film, cropped for ${format.name.toLowerCase()}`} fill sizes="(max-width: 800px) 100vw, 55vw" style={{ objectPosition: format.position }} />
+        </div>
+      </div>
+    </section>
+  );
 }
 
 export default function Home() {
-  const root = useRef<HTMLElement | null>(null);
-  const [activeCapability, setActiveCapability] = useState(0);
-  const [reelOpen, setReelOpen] = useState(false);
-
-  useEffect(() => {
-    document.body.style.overflow = reelOpen ? 'hidden' : '';
-    const close = (event: KeyboardEvent) => event.key === 'Escape' && setReelOpen(false);
-    window.addEventListener('keydown', close);
-    return () => {
-      document.body.style.overflow = '';
-      window.removeEventListener('keydown', close);
-    };
-  }, [reelOpen]);
-
-  useEffect(() => {
-    let alive = true;
-    let cleanup = () => {};
-
-    const boot = async () => {
-      const gsapModule = await import('gsap');
-      const triggerModule = await import('gsap/ScrollTrigger');
-      const lenisModule = await import('lenis');
-      if (!alive) return;
-
-      const gsap = gsapModule.gsap;
-      const ScrollTrigger = triggerModule.ScrollTrigger;
-      const Lenis = lenisModule.default;
-      gsap.registerPlugin(ScrollTrigger);
-
-      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const desktop = window.matchMedia('(min-width: 900px)').matches;
-      let lenis: InstanceType<typeof Lenis> | null = null;
-      let ticker: ((time: number) => void) | null = null;
-
-      if (!reduceMotion) {
-        lenis = new Lenis({ lerp: 0.08, smoothWheel: true, wheelMultiplier: 0.9 });
-        lenis.on('scroll', ScrollTrigger.update);
-        ticker = (time: number) => lenis?.raf(time * 1000);
-        gsap.ticker.add(ticker);
-        gsap.ticker.lagSmoothing(0);
-      }
-
-      const ctx = gsap.context(() => {
-        if (reduceMotion) return;
-
-        gsap.from('.hero-kicker, .hero-title span, .hero-actions', {
-          y: 36,
-          opacity: 0,
-          duration: 1.05,
-          stagger: 0.08,
-          ease: 'power3.out'
-        });
-
-        gsap.to('.hero-film', {
-          scale: 1.08,
-          yPercent: 5,
-          ease: 'none',
-          scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 1 }
-        });
-
-        gsap.to('.hero-title', {
-          yPercent: -12,
-          opacity: 0.3,
-          ease: 'none',
-          scrollTrigger: { trigger: '.hero', start: '35% top', end: 'bottom top', scrub: 1 }
-        });
-
-        gsap.utils.toArray<HTMLElement>('.project-card').forEach((card) => {
-          const media = card.querySelector('.project-media');
-          gsap.from(card, {
-            y: 70,
-            opacity: 0,
-            duration: 1,
-            scrollTrigger: { trigger: card, start: 'top 84%', toggleActions: 'play none none reverse' }
-          });
-          if (media) {
-            gsap.fromTo(media, { scale: 1.08 }, {
-              scale: 1,
-              ease: 'none',
-              scrollTrigger: { trigger: card, start: 'top bottom', end: 'bottom top', scrub: 1 }
-            });
-          }
-        });
-
-        gsap.from('.capabilities-copy > *', {
-          x: -32,
-          opacity: 0,
-          stagger: 0.08,
-          scrollTrigger: { trigger: '.capabilities', start: 'top 72%' }
-        });
-
-        gsap.from('.capabilities-visual', {
-          scale: 0.92,
-          opacity: 0,
-          scrollTrigger: { trigger: '.capabilities', start: 'top 74%' }
-        });
-
-        gsap.utils.toArray<HTMLElement>('.process-step').forEach((step, index) => {
-          gsap.from(step, {
-            y: 40,
-            opacity: 0,
-            delay: index * 0.04,
-            scrollTrigger: { trigger: step, start: 'top 88%' }
-          });
-        });
-
-        if (desktop) {
-          const cards = gsap.utils.toArray<HTMLElement>('.project-card');
-          cards.forEach((card, index) => {
-            gsap.to(card, {
-              yPercent: index % 2 === 0 ? -3 : 3,
-              ease: 'none',
-              scrollTrigger: { trigger: card, start: 'top bottom', end: 'bottom top', scrub: 1.2 }
-            });
-          });
-        }
-      }, root);
-
-      ScrollTrigger.refresh();
-      cleanup = () => {
-        if (ticker) gsap.ticker.remove(ticker);
-        lenis?.destroy();
-        ctx.revert();
-      };
-    };
-
-    boot();
-    return () => {
-      alive = false;
-      cleanup();
-    };
-  }, []);
-
-  const active = projects[activeCapability % projects.length];
-
   return (
-    <main ref={root} className="hybrid-site">
+    <>
       <Head>
-        <title>Creative ROI Lab — Cinematic Worlds for D2C Brands</title>
-        <meta name="description" content="Creative ROI Lab is an AI Creative Studio building cinematic films, campaign worlds, character IP, previsualization and scalable content systems." />
-        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <title>Creative ROI Lab | AI film studio for D2C and FMCG brands</title>
+        <meta name="description" content="Creative ROI Lab is an AI film studio. We make cinematic films, campaign worlds, characters and content systems for D2C and FMCG brands." />
+        <link rel="canonical" href="https://creativeroilab.com/" />
+        <meta property="og:title" content="Creative ROI Lab" />
+        <meta property="og:description" content="An AI film studio for D2C and FMCG brands." />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://creativeroilab.com/" />
+        <meta property="og:image" content={still} />
+        <meta name="theme-color" content="#1b130d" />
       </Head>
 
-      <nav className="top-nav">
-        <a href="#top" className="brand">CRL</a>
-        <div className="nav-links">
-          <a href="#work">WORK</a>
-          <a href="#capabilities">CAPABILITIES</a>
-          <a href="#process">PROCESS</a>
-        </div>
-        <a className="nav-cta" href="mailto:hello@creativeroilab.com">START ↗</a>
-      </nav>
+      <a className="skip" href="#work">Skip to work</a>
 
-      <section id="top" className="hero">
-        <div className="hero-film" aria-hidden="true">
-          <iframe src={vimeoSource} title="Creative ROI Lab cinematic film" allow="autoplay; fullscreen; picture-in-picture" />
-        </div>
-        <div className="hero-vignette" />
-        <div className="hero-content">
-          <span className="hero-kicker">AI CREATIVE STUDIO · FILM / WORLDS / SYSTEMS</span>
-          <h1 className="hero-title">
-            <span>WE BUILD</span>
-            <span className="serif">CINEMATIC</span>
-            <span>WORLDS.</span>
-          </h1>
-          <div className="hero-actions">
-            <button type="button" onClick={() => setReelOpen(true)} className="play-button"><span>▶</span> WATCH REEL</button>
-            <a href="#work">SELECTED WORLDS ↓</a>
+      <main>
+        <section className="opening" id="top">
+          <header>
+            <a href="#top" className="brand" aria-label="Creative ROI Lab, home">CRL</a>
+            <nav aria-label="Main">
+              <a href="#work">Work</a>
+              <a href="#services">Services</a>
+              <a href="#video-editing">Video editing</a>
+              <a href="#contact">Contact</a>
+            </nav>
+          </header>
+          <div className="offer">
+            <h1>We build cinematic worlds.</h1>
+            <p>Creative ROI Lab is an AI film studio for D2C and FMCG brands.</p>
+            <a className="button" href={email}>Start a project</a>
           </div>
-        </div>
-        <div className="hero-footer"><span>CONTENT INFRASTRUCTURE FOR D2C BRANDS</span><span>SCROLL TO EXPLORE</span></div>
-      </section>
+          <Film />
+        </section>
 
-      <section id="work" className="selected-work section-pad">
-        <header className="section-head">
-          <span className="eyebrow">SELECTED WORLDS / 01</span>
-          <h2>THREE WORLDS.<br /><em>THREE DIFFERENT JOBS.</em></h2>
-          <p>Film, character and product storytelling—built as expandable creative systems rather than one-off assets.</p>
-        </header>
+        <section className="work wrap" id="work">
+          <h2>Three worlds, three different jobs</h2>
+          <ul>
+            {projects.map(([name, type]) => <li key={name}><h3>{name}</h3><p>{type}</p></li>)}
+          </ul>
+        </section>
 
-        <div className="projects-grid">
-          {projects.map((project) => (
-            <article className="project-card" key={project.number}>
-              <div className="project-media"><ProjectMedia project={project} /><span className="project-shade" /></div>
-              <div className="project-top"><span>{project.number}</span><span>{project.type}</span></div>
-              <div className="project-bottom"><h3>{project.title}</h3><span>VIEW WORLD ↗</span></div>
-              <small>{project.note}</small>
-            </article>
-          ))}
-        </div>
-      </section>
+        <section className="view">
+          <p className="wrap">AI makes production faster. The real advantage is building a world worth producing.</p>
+        </section>
 
-      <section className="statement">
-        <div className="statement-inner">
-          <span className="eyebrow">OUR POINT OF VIEW</span>
-          <p>AI makes production faster.</p>
-          <p className="muted">The real advantage is building a world worth producing.</p>
-        </div>
-      </section>
+        <Formats />
 
-      <section id="capabilities" className="capabilities section-pad">
-        <div className="capabilities-copy">
-          <span className="eyebrow">CAPABILITIES / 02</span>
-          <h2>ONE STUDIO.<br /><em>MULTIPLE CREATIVE LAYERS.</em></h2>
-          <div className="cap-list">
-            {capabilities.map((item, index) => (
-              <button type="button" key={item[0]} className={activeCapability === index ? 'active' : ''} onMouseEnter={() => setActiveCapability(index)} onFocus={() => setActiveCapability(index)} onClick={() => setActiveCapability(index)}>
-                <span>{item[0]}</span><strong>{item[1]}</strong><i>↗</i>
-              </button>
-            ))}
+        <section className="services wrap" id="services">
+          <h2>What we make</h2>
+          <dl>
+            {services.map(([name, text]) => <div key={name}><dt>{name}</dt><dd>{text}</dd></div>)}
+          </dl>
+        </section>
+
+        <section className="process" id="process">
+          <div className="wrap">
+            <h2>From idea to repeatable world</h2>
+            <ol>
+              {steps.map(([name, text]) => <li key={name}><h3>{name}</h3><p>{text}</p></li>)}
+            </ol>
           </div>
-          <p className="cap-description">{capabilities[activeCapability][2]}</p>
-        </div>
+        </section>
 
-        <div className="capabilities-visual">
-          <ProjectMedia project={active} />
-          <span className="cap-shade" />
-          <div className="cap-visual-meta"><span>ACTIVE LAYER</span><strong>{capabilities[activeCapability][1]}</strong></div>
-        </div>
-      </section>
+        <section className="fit wrap">
+          <h2>Bring us in where you need us</h2>
+          <p>We work with brands, agencies and production teams. CRL can be your creative studio, your AI production layer or the visual development partner inside your team.</p>
+        </section>
 
-      <section className="case-study">
-        <div className="case-film">
-          <iframe src={vimeoSource} title="CRL case study film" allow="autoplay; fullscreen; picture-in-picture" />
-          <span className="case-shade" />
-        </div>
-        <div className="case-copy">
-          <span className="eyebrow">IMMERSIVE DETAIL / 03</span>
-          <h2>THE FILM IS ONLY<br /><em>ONE FRAME OF THE SYSTEM.</em></h2>
-          <p>Every direction can expand into edits, campaign moments, product visuals, characters, storyboards and performance variations without rebuilding the creative language from zero.</p>
-          <a href="#process">SEE HOW WE BUILD ↓</a>
-        </div>
-      </section>
-
-      <section id="process" className="process section-pad">
-        <header className="section-head process-head">
-          <span className="eyebrow">HOW WE BUILD / 04</span>
-          <h2>FROM IDEA TO<br /><em>REPEATABLE WORLD.</em></h2>
-        </header>
-        <div className="process-grid">
-          {process.map((item) => (
-            <article className="process-step" key={item[0]}>
-              <span>{item[0]}</span>
-              <h3>{item[1]}</h3>
-              <p>{item[2]}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="fit section-pad">
-        <span className="eyebrow">BUILT TO PLUG IN / 05</span>
-        <div className="fit-grid">
-          <h2>D2C + FMCG<br /><em>AGENCIES<br />PRODUCTION<br />STORYTELLERS</em></h2>
-          <div className="fit-copy">
-            <p>CRL can operate as the creative studio, the AI-production layer, or the visual development partner inside an existing team.</p>
-            <p>Open workflows. Repeatable systems. No dependence on a single shoot day.</p>
+        <section className="editing" id="video-editing">
+          <div className="wrap">
+            <h2>Turn one long video into captioned shorts</h2>
+            <div>
+              <p>Upload a talking video. Claude suggests the strongest moments, you choose the cut, and the studio exports vertical clips with captions.</p>
+              <a className="button" href={studio}>Open Studio</a>
+              <p className="limit">For invited clients. Sign in with the email we invited.</p>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section className="final-cta">
-        <div className="cta-film" aria-hidden="true"><iframe src={vimeoSource} title="CRL background film" allow="autoplay; fullscreen; picture-in-picture" /></div>
-        <span className="cta-shade" />
-        <div className="cta-content">
-          <span className="eyebrow">NEXT WORLD / 06</span>
-          <h2>LET’S BUILD<br /><em>SOMETHING ICONIC.</em></h2>
-          <a href="mailto:hello@creativeroilab.com">START A CREATIVE BUILD ↗</a>
-        </div>
-        <footer><span>CREATIVE ROI LAB © 2026</span><a href="#top">BACK TO TOP ↑</a></footer>
-      </section>
+        <section className="contact wrap" id="contact">
+          <h2>Tell us what you want to make.</h2>
+          <a href={email}>hello@creativeroilab.com</a>
+        </section>
+      </main>
 
-      <div className={`reel-overlay ${reelOpen ? 'open' : ''}`} aria-hidden={!reelOpen}>
-        <button type="button" onClick={() => setReelOpen(false)}>CLOSE ×</button>
-        <iframe src={vimeoSource} title="CRL cinematic reel" allow="autoplay; fullscreen; picture-in-picture" />
-      </div>
-    </main>
+      <footer className="wrap"><span>© 2026 Creative ROI Lab</span><a href="#top">Back to top</a></footer>
+    </>
   );
 }
