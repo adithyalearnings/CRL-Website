@@ -1,6 +1,6 @@
 import Head from 'next/head';
 import Image from 'next/image';
-import { useEffect, useState } from 'react';
+import { CSSProperties, useEffect, useRef, useState } from 'react';
 
 const email = 'mailto:hello@creativeroilab.com?subject=New%20project';
 const studio = 'https://studio.creativeroilab.com';
@@ -36,6 +36,33 @@ const steps = [
   ['Systemize', 'Turn the chosen direction into content you can keep extending.']
 ];
 
+// Layers inside the element read --x and --y (-1 to 1) and move by their own depth.
+function usePointerDepth<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  useEffect(() => {
+    const node = ref.current;
+    if (!node || !window.matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) return;
+    let frame = 0, x = 0, y = 0, toX = 0, toY = 0;
+    const step = () => {
+      x += (toX - x) * 0.09;
+      y += (toY - y) * 0.09;
+      node.style.setProperty('--x', x.toFixed(3));
+      node.style.setProperty('--y', y.toFixed(3));
+      frame = Math.abs(toX - x) + Math.abs(toY - y) > 0.004 ? requestAnimationFrame(step) : 0;
+    };
+    const aim = (nextX: number, nextY: number) => { toX = nextX; toY = nextY; if (!frame) frame = requestAnimationFrame(step); };
+    const move = (event: PointerEvent) => {
+      const box = node.getBoundingClientRect();
+      aim(((event.clientX - box.left) / box.width) * 2 - 1, ((event.clientY - box.top) / box.height) * 2 - 1);
+    };
+    const leave = () => aim(0, 0);
+    node.addEventListener('pointermove', move);
+    node.addEventListener('pointerleave', leave);
+    return () => { cancelAnimationFrame(frame); node.removeEventListener('pointermove', move); node.removeEventListener('pointerleave', leave); };
+  }, []);
+  return ref;
+}
+
 function Film() {
   const [mode, setMode] = useState<'still' | 'silent' | 'sound'>('still');
 
@@ -52,7 +79,10 @@ function Film() {
   }, []);
 
   return (
-    <div className="film">
+    <div className={'slab' + (mode === 'sound' ? ' facing' : '')}>
+      <span className="cast" aria-hidden="true" />
+      <span className="side" aria-hidden="true" />
+      <div className="film">
       <Image src={still} alt="An engraved brass jar on a sunlit wooden table, from CRL’s Ayurveda film" fill priority sizes="(max-width: 800px) 100vw, 50vw" />
       {mode !== 'still' && (
         <iframe
@@ -65,19 +95,20 @@ function Film() {
         />
       )}
       {mode !== 'sound' && <button type="button" className="play" onClick={() => setMode('sound')}>Play with sound</button>}
+      </div>
     </div>
   );
 }
 
 function Formats() {
   const [active, setActive] = useState(0);
-  const format = formats[active];
+  const depth = usePointerDepth<HTMLDivElement>();
   return (
     <section className="formats wrap" aria-labelledby="formats-title">
       <div className="formats-copy">
         <h2 id="formats-title">The film is only one frame of the system.</h2>
         <p>The same scene can become a reel, a feed post or a product visual without starting again.</p>
-        <div className="choices" role="group" aria-label="Crop the still">
+        <div className="choices" role="group" aria-label="Bring a format forward">
           {formats.map((item, index) => (
             <button type="button" key={item.name} aria-pressed={index === active} onClick={() => setActive(index)}>
               <i style={{ aspectRatio: item.ratio }} aria-hidden="true" />{item.name}
@@ -85,16 +116,41 @@ function Formats() {
           ))}
         </div>
       </div>
-      <div className="stage">
-        <div className="crop" style={{ aspectRatio: format.ratio, ['--ratio' as string]: format.ratio }}>
-          <Image src={still} alt={`Still from the Ayurveda film, cropped for ${format.name.toLowerCase()}`} fill sizes="(max-width: 800px) 100vw, 55vw" style={{ objectPosition: format.position }} />
+      <div className="stage" ref={depth}>
+        <div className="deck">
+          {formats.map((item, index) => {
+            const place = (index - active + formats.length) % formats.length;
+            return (
+              <div key={item.name} className="crop" data-place={place} aria-hidden={place !== 0} style={{ '--ratio': item.ratio } as CSSProperties}>
+                <Image src={still} alt={`Still from the Ayurveda film, cropped for ${item.name.toLowerCase()}`} fill sizes="(max-width: 800px) 90vw, 45vw" style={{ objectPosition: item.position }} />
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>
   );
 }
 
+// A picture of what the studio does: one long strip, with the chosen moment lifted out of it.
+function Cut() {
+  const depth = usePointerDepth<HTMLDivElement>();
+  return (
+    <div className="cut" ref={depth} aria-hidden="true">
+      <div className="bench">
+        <div className="strip">
+          {[22, 38, 50, 61, 46, 30, 70].map((x, index) => (
+            <span key={index}><Image src={still} alt="" fill sizes="160px" style={{ objectPosition: `${x}% ${40 + index * 4}%` }} /></span>
+          ))}
+        </div>
+        <div className="lifted"><Image src={still} alt="" fill sizes="260px" /><b>Your best line, captioned</b></div>
+      </div>
+    </div>
+  );
+}
+
 export default function Home() {
+  const depth = usePointerDepth<HTMLElement>();
   return (
     <>
       <Head>
@@ -112,7 +168,10 @@ export default function Home() {
       <a className="skip" href="#work">Skip to work</a>
 
       <main>
-        <section className="opening" id="top">
+        <section className="opening" id="top" ref={depth}>
+          <div className="room" aria-hidden="true"><Image src={still} alt="" fill sizes="96px" /></div>
+          <div className="beams" aria-hidden="true" />
+          <div className="dust" aria-hidden="true" />
           <header>
             <a href="#top" className="brand" aria-label="Creative ROI Lab, home">CRL</a>
             <nav aria-label="Main">
@@ -154,7 +213,7 @@ export default function Home() {
           <div className="wrap">
             <h2>From idea to repeatable world</h2>
             <ol>
-              {steps.map(([name, text]) => <li key={name}><h3>{name}</h3><p>{text}</p></li>)}
+              {steps.map(([name, text], index) => <li key={name} style={{ '--i': index } as CSSProperties}><h3>{name}</h3><p>{text}</p></li>)}
             </ol>
           </div>
         </section>
@@ -166,8 +225,9 @@ export default function Home() {
 
         <section className="editing" id="video-editing">
           <div className="wrap">
-            <h2>Turn one long video into captioned shorts</h2>
+            <Cut />
             <div>
+              <h2>Turn one long video into captioned shorts</h2>
               <p>Upload a talking video. Claude suggests the strongest moments, you choose the cut, and the studio exports vertical clips with captions.</p>
               <a className="button" href={studio}>Open Studio</a>
               <p className="limit">For invited clients. Sign in with the email we invited.</p>
