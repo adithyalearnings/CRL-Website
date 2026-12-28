@@ -203,6 +203,7 @@ export default function Home() {
           <a href="#work">WORK</a>
           <a href="#capabilities">CAPABILITIES</a>
           <a href="#process">PROCESS</a>
+          <a href="#video-editing">VIDEO EDITING</a>
         </div>
         <a className="nav-cta" href="mailto:hello@creativeroilab.com">START ↗</a>
       </nav>
@@ -311,6 +312,20 @@ export default function Home() {
           <div className="fit-copy">
             <p>CRL can operate as the creative studio, the AI-production layer, or the visual development partner inside an existing team.</p>
             <p>Open workflows. Repeatable systems. No dependence on a single shoot day.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="video-editing" className="studio section-pad">
+        <div className="studio-grid">
+          <div>
+            <span className="eyebrow">VIDEO EDITING / CLIENT STUDIO</span>
+            <h2>LONG VIDEO IN.<br /><em>CAPTIONED SHORTS OUT.</em></h2>
+          </div>
+          <div className="studio-copy">
+            <p>Upload a talking video, find the strongest moments with Claude, and export captioned vertical clips ready to post.</p>
+            <a href="https://studio.creativeroilab.com">OPEN STUDIO ↗</a>
+            <small>Invited users only</small>
           </div>
         </div>
       </section>

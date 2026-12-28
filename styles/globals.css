@@ -113,6 +113,16 @@ img,video,iframe{display:block}
 .fit-copy{max-width:520px}
 .fit-copy p{font-size:14px;line-height:1.75;color:rgba(255,255,255,.64);margin:0 0 24px}
 
+.studio{background:#11100e;color:#f3ede3}
+.studio-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:8vw;align-items:end}
+.studio h2{margin:22px 0 0;font-family:var(--condensed);font-size:clamp(56px,7vw,110px);line-height:.8;letter-spacing:-.05em}
+.studio h2 em{font-style:italic;color:rgba(255,255,255,.38)}
+.studio-copy{max-width:520px}
+.studio-copy p{margin:0 0 28px;font-size:14px;line-height:1.75;color:rgba(255,255,255,.64)}
+.studio-copy a{display:inline-block;padding:14px 20px;border:1px solid rgba(255,255,255,.28);font-family:var(--mono);font-size:11px;letter-spacing:.1em;transition:background .2s ease,color .2s ease}
+.studio-copy a:hover,.studio-copy a:focus-visible{background:#f3ede3;color:#11100e}
+.studio-copy small{display:block;margin-top:14px;font-size:12px;color:rgba(255,255,255,.6)}
+
 .final-cta{position:relative;min-height:100svh;display:grid;place-items:center;overflow:hidden;background:#070707}
 .cta-film{position:absolute;inset:0;overflow:hidden;opacity:.46}
 .cta-shade{position:absolute;inset:0;background:radial-gradient(circle at center,rgba(0,0,0,.08),rgba(0,0,0,.72) 72%,#070707 100%)}
@@ -142,6 +152,7 @@ img,video,iframe{display:block}
   .capabilities{display:block;min-height:auto}.capabilities-copy h2{font-size:16vw;margin-bottom:34px}.cap-list button{grid-template-columns:32px 1fr 22px;padding:15px 0}.cap-list button strong{font-size:9vw}.cap-description{font-size:12px}.capabilities-visual{height:68svh;min-height:450px;margin-top:48px}.cap-visual-meta{left:18px;right:18px;bottom:18px}.cap-visual-meta strong{font-size:9vw}
   .case-study{min-height:100svh}.case-copy{width:100%;padding:0 20px 76px}.case-copy h2{font-size:15vw}.case-copy p{font-size:12px}
   .process-head{display:block}.process-grid{display:block;border-left:0}.process-step{min-height:auto;padding:26px 0;border-right:0;border-left:0}.process-step h3{margin:38px 0 12px;font-size:13vw}.process-step p{font-size:12px;max-width:360px}
+  .studio-grid{display:block}.studio h2{font-size:15vw}.studio-copy{margin-top:36px}
   .fit-grid{display:block;margin-top:38px}.fit h2{font-size:17vw}.fit-copy{margin-top:50px}.fit-copy p{font-size:12px}
   .cta-content h2{font-size:18vw}.final-cta footer{left:18px;right:18px;font-size:6px}.reel-overlay iframe{width:100vw;height:56.25vw;min-height:52vh}.reel-overlay button{right:18px;top:18px}
 }
