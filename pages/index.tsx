@@ -37,14 +37,14 @@ const steps = [
   ['Systemize', 'Turn the chosen direction into content you can keep extending.']
 ];
 
-// An example week for the scheduler section. Each post is a crop of the film still, or a line of text for Threads.
-const week: [string, { time: string; kind: string; crop?: string }[]][] = [
-  ['Mon', [{ time: '10:00', kind: 'Trial reel', crop: '50% 30%' }]],
+// An example week for the scheduler section. Each reel is a closer shot of the film still, or a line of text for Threads.
+const week: [string, { time: string; kind: string; crop?: [zoom: number, origin: string] }[]][] = [
+  ['Mon', [{ time: '10:00', kind: 'Trial reel', crop: [1, '50% 50%'] }]],
   ['Tue', [{ time: '19:00', kind: 'Thread' }]],
-  ['Wed', [{ time: '11:30', kind: 'Reel', crop: '50% 62%' }, { time: '18:00', kind: 'Thread' }]],
+  ['Wed', [{ time: '11:30', kind: 'Reel', crop: [2.6, '54% 68%'] }, { time: '18:00', kind: 'Thread' }]],
   ['Thu', []],
-  ['Fri', [{ time: '19:00', kind: 'Reel', crop: '38% 80%' }]],
-  ['Sat', [{ time: '12:00', kind: 'Trial reel', crop: '62% 48%' }]],
+  ['Fri', [{ time: '19:00', kind: 'Reel', crop: [2.1, '72% 8%'] }]],
+  ['Sat', [{ time: '12:00', kind: 'Trial reel', crop: [2.8, '56% 42%'] }]],
   ['Sun', [{ time: '20:00', kind: 'Thread' }]]
 ];
 
@@ -58,7 +58,7 @@ function Week() {
             {posts.map((post) => (
               <div key={post.time}>
                 {post.crop
-                  ? <div className="frame"><Image src={still} alt="" fill sizes="(max-width: 800px) 25vw, 13vw" style={{ objectPosition: post.crop }} /></div>
+                  ? <div className="frame"><Image src={still} alt="" fill sizes="(max-width: 800px) 60vw, 34vw" style={{ transform: `scale(${post.crop[0]})`, transformOrigin: post.crop[1] }} /></div>
                   : <div className="lines" aria-hidden="true"><i /><i /><i /></div>}
                 <p>{post.kind}<br />{post.time}</p>
               </div>

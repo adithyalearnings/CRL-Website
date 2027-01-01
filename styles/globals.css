@@ -103,7 +103,7 @@ nav a:hover { text-decoration: underline; }
 .week span, .week p, .week figcaption { color: #5b4938; font-size: 1rem; line-height: 1.35; }
 .week p { margin-top: 8px; }
 .frame { position: relative; aspect-ratio: 9 / 16; overflow: hidden; }
-.frame img { object-fit: cover; transform: scale(1.25); }
+.frame img { object-fit: cover; }
 .lines { display: grid; gap: 9px; padding: 18px 14px; background: #fff; }
 .lines i { height: 5px; background: var(--walnut); opacity: .75; }
 .lines i:last-child { width: 55%; }
