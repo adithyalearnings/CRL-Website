@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 
 const email = 'mailto:hello@creativeroilab.com?subject=New%20project';
 const studio = 'https://studio.creativeroilab.com';
+const scheduler = 'https://crl-scheduler.vercel.app';
 const still = 'https://i.vimeocdn.com/video/2179022503-daf180be576544f817c5eb1fec42bab3798276fd4d5a21f05ce5b87f56a4624a-d_960?region=us';
 const player = 'https://player.vimeo.com/video/1209432165?autopause=0&autoplay=1&';
 
@@ -35,6 +36,40 @@ const steps = [
   ['Produce', 'Generate, composite, edit and make variations.'],
   ['Systemize', 'Turn the chosen direction into content you can keep extending.']
 ];
+
+// An example week for the scheduler section. Each post is a crop of the film still, or a line of text for Threads.
+const week: [string, { time: string; kind: string; crop?: string }[]][] = [
+  ['Mon', [{ time: '10:00', kind: 'Trial reel', crop: '50% 30%' }]],
+  ['Tue', [{ time: '19:00', kind: 'Thread' }]],
+  ['Wed', [{ time: '11:30', kind: 'Reel', crop: '50% 62%' }, { time: '18:00', kind: 'Thread' }]],
+  ['Thu', []],
+  ['Fri', [{ time: '19:00', kind: 'Reel', crop: '38% 80%' }]],
+  ['Sat', [{ time: '12:00', kind: 'Trial reel', crop: '62% 48%' }]],
+  ['Sun', [{ time: '20:00', kind: 'Thread' }]]
+];
+
+function Week() {
+  return (
+    <figure className="week">
+      <ol>
+        {week.map(([day, posts]) => (
+          <li key={day}>
+            <span>{day}</span>
+            {posts.map((post) => (
+              <div key={post.time}>
+                {post.crop
+                  ? <div className="frame"><Image src={still} alt="" fill sizes="(max-width: 800px) 25vw, 13vw" style={{ objectPosition: post.crop }} /></div>
+                  : <div className="lines" aria-hidden="true"><i /><i /><i /></div>}
+                <p>{post.kind}<br />{post.time}</p>
+              </div>
+            ))}
+          </li>
+        ))}
+      </ol>
+      <figcaption>An example week</figcaption>
+    </figure>
+  );
+}
 
 function Film() {
   const [mode, setMode] = useState<'still' | 'silent' | 'sound'>('still');
@@ -119,6 +154,7 @@ export default function Home() {
               <a href="#work">Work</a>
               <a href="#services">Services</a>
               <a href="#video-editing">Video editing</a>
+              <a href="#scheduling">Scheduling</a>
               <a href="#contact">Contact</a>
             </nav>
           </header>
@@ -172,6 +208,18 @@ export default function Home() {
               <a className="button" href={studio}>Open Studio</a>
               <p className="limit">For invited clients. Sign in with the email we invited.</p>
             </div>
+          </div>
+        </section>
+
+        <section className="scheduling" id="scheduling">
+          <div className="wrap">
+            <h2>Plan the whole week in one calendar</h2>
+            <div>
+              <p>Add the video, the caption and the music, then pick a time. The scheduler publishes to each Instagram and Threads account, can try a reel on people who don’t follow you first, and shows how every post did.</p>
+              <a className="button" href={scheduler}>Open Scheduler</a>
+              <p className="limit">For the CRL team. Sign in with the team password.</p>
+            </div>
+            <Week />
           </div>
         </section>
 
