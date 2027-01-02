@@ -109,6 +109,12 @@ nav a:hover { text-decoration: underline; }
 .lines i:last-child { width: 55%; }
 .week figcaption { margin-top: 14px; }
 
+.channels { padding-block: clamp(72px, 9vw, 144px); background: var(--walnut-2); }
+.channels .wrap { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); gap: 40px clamp(40px, 7vw, 128px); align-items: start; }
+.channels dl { display: grid; gap: clamp(28px, 3vw, 44px); }
+.channels dt { font-size: clamp(2rem, 3.6vw, 3.75rem); }
+.channels dd { max-width: 28em; margin-top: 10px; color: var(--soft); }
+
 .contact { padding-block: var(--gap) clamp(64px, 8vw, 128px); }
 .contact h2 { max-width: 9em; font-size: clamp(3rem, 8.4vw, 9rem); line-height: .96; letter-spacing: -.035em; }
 .contact a { display: inline-block; margin-top: clamp(28px, 4vw, 60px); font-size: clamp(1.375rem, 3vw, 3rem); color: var(--brass); overflow-wrap: anywhere; }
@@ -126,7 +132,7 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8p
   .offer p { margin: 18px 0 24px; }
   .work li { grid-template-columns: 1fr; }
   .work h3 { font-size: 16.5vw; }
-  .formats, .process .wrap, .fit, .editing .wrap { grid-template-columns: minmax(0, 1fr); }
+  .formats, .process .wrap, .fit, .editing .wrap, .channels .wrap { grid-template-columns: minmax(0, 1fr); }
   .scheduling > .wrap { grid-template-columns: minmax(0, 1fr); }
   .week ol { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .week li { min-height: 0; padding-inline: 7px; }

@@ -48,6 +48,15 @@ const week: [string, { time: string; kind: string; crop?: [zoom: number, origin:
   ['Sun', [{ time: '20:00', kind: 'Thread' }]]
 ];
 
+// Only the platforms the scheduler can really post to. Add LinkedIn once its app exists.
+const channels = [
+  ['Instagram', 'Reels with trending music, or trial reels shown to people who don’t follow you.'],
+  ['YouTube', 'Shorts with a music track mixed in before upload.'],
+  ['Threads', 'Text, photos and video.'],
+  ['X', 'Text, photos and video, worded separately if you like.'],
+  ['Substack', 'The text is ready at the time you picked, for you to paste and publish.']
+];
+
 function Week() {
   return (
     <figure className="week">
@@ -215,11 +224,20 @@ export default function Home() {
           <div className="wrap">
             <h2>Plan the whole week in one calendar</h2>
             <div>
-              <p>Add the video, the caption and the music, then pick a time. The scheduler publishes to each Instagram and Threads account, can try a reel on people who don’t follow you first, and shows how every post did.</p>
+              <p>Add the video, the caption and the music, then pick a time. The scheduler publishes to every account you choose and shows how each post did.</p>
               <a className="button" href={scheduler}>Open Scheduler</a>
               <p className="limit">For the CRL team. Sign in with the team password.</p>
             </div>
             <Week />
+          </div>
+        </section>
+
+        <section className="channels" id="channels">
+          <div className="wrap">
+            <h2>Write it once, fit it to each channel</h2>
+            <dl>
+              {channels.map(([name, text]) => <div key={name}><dt>{name}</dt><dd>{text}</dd></div>)}
+            </dl>
           </div>
         </section>
 
